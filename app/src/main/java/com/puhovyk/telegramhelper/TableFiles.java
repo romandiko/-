@@ -46,7 +46,7 @@ public final class TableFiles {
         for (List<String> r : rows) cols = Math.max(cols, r.size());
         int[] w = new int[cols];
         for (List<String> r : rows) for (int c = 0; c < cols; c++)
-            w[c] = Math.max(w[c], Math.min(22, c < r.size() ? clean(r.get(c)).length() : 0));
+            w[c] = Math.max(w[c], c < r.size() ? clean(r.get(c)).length() : 0);
         StringBuilder out = new StringBuilder(), rule = new StringBuilder();
         for (int c = 0; c < cols; c++) {
             if (c > 0) rule.append("-+-");
@@ -58,7 +58,7 @@ public final class TableFiles {
                 if (c > 0) out.append(" | ");
                 String s = c < rows.get(r).size() ? clean(rows.get(r).get(c)) : "";
                 int max = Math.max(3, w[c]);
-                if (s.length() > max) s = s.substring(0, Math.max(0, max - 1)) + "…";
+                
                 out.append(s);
                 for (int i = s.length(); i < max; i++) out.append(' ');
             }

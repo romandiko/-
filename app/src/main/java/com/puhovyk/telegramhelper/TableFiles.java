@@ -83,11 +83,13 @@ public final class TableFiles {
         int[] widths = new int[cols];
         Arrays.fill(widths, baseW);
         widths[cols - 1] += tableWidth - baseW * cols;
-        Paint normal = new Paint(3), bold = new Paint(3), rule = new Paint(3), header = new Paint(3), titlePaint = new Paint(3);
+        Paint normal = new Paint(3), bold = new Paint(3), rule = new Paint(3), header = new Paint(3), titlePaint = new Paint(3), white = new Paint(3);
         normal.setColor(0xff263448); normal.setTextSize(cols > 5 ? 22 : 25);
         bold.setColor(0xff183b67); bold.setTextSize(cols > 5 ? 23 : 26); bold.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         titlePaint.setColor(0xff172b45); titlePaint.setTextSize(34); titlePaint.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        rule.setColor(0xffd9e0e9); rule.setStrokeWidth(2); header.setColor(0xffe8f0fb);
+        rule.setColor(0xffd9e0e9); rule.setStrokeWidth(2);
+        header.setColor(0xffe8f0fb);
+        white.setColor(0xffffffff);
         float lineH = normal.getTextSize() * 1.3f;
         List<List<List<String>>> all = new ArrayList<>();
         int height = 116;
@@ -108,7 +110,7 @@ public final class TableFiles {
             int maxLines = 1;
             for (List<String> x : all.get(r)) maxLines = Math.max(maxLines, x.size());
             int rh = Math.max(58, (int)(maxLines * lineH + 26));
-            canvas.drawRect(left, y, width - left, y + rh, r == 0 ? header : new Paint().setColorAndReturn());
+            canvas.drawRect(left, y, width - left, y + rh, r == 0 ? header : white);
             int x = left;
             for (int c = 0; c < cols; c++) {
                 Paint p = r == 0 ? bold : normal;
@@ -128,13 +130,13 @@ public final class TableFiles {
         if (value.isEmpty()) { out.add(""); return out; }
         StringBuilder line = new StringBuilder();
         for (String word : value.split("\\s+")) {
-            String candidate = line.length() == 0 ? word : line + " " + word;
-            if (p.measureText(candidate) <= maxWidth) line.setLength(0); else {
-                if (line.length() > 0) out.add(line.toString());
-                line.setLength(0);
+            String candidate = line.length() == 0 ? word : line.toString() + " " + word;
+            if (p.measureText(candidate) <= maxWidth) {
+                line.setLength(0); line.append(candidate);
+                continue;
             }
+            if (line.length() > 0) { out.add(line.toString()); line.setLength(0); }
             if (p.measureText(word) <= maxWidth) {
-                if (line.length() > 0) line.append(' ');
                 line.append(word);
             } else {
                 String part = "";
@@ -148,10 +150,6 @@ public final class TableFiles {
         }
         if (line.length() > 0) out.add(line.toString());
         return out;
-    }
-
-    private static class PaintCompat extends Paint {
-        PaintCompat() { super(3); setColor(0xffffffff); }
     }
 
     public static File createXlsx(Context context, List<List<String>> rows, String ignoredTitle) {

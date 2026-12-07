@@ -2,6 +2,7 @@ package com.puhovyk.telegramhelper;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -144,6 +145,14 @@ public class MainActivity extends Activity {
         chatScroll.setSmoothScrollingEnabled(true);
         chatScroll.setOnTouchListener((v, event) -> {
             v.getParent().requestDisallowInterceptTouchEvent(true);
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) v.getParent().requestDisallowInterceptTouchEvent(false);
+            return false;
+        });
+        chatScrollView = chatScroll;
+        chatScroll.setFillViewport(true);
+        chatScroll.setSmoothScrollingEnabled(true);
+        chatScroll.setOnTouchListener((v, event) -> {
+            v.getParent().requestDisallowInterceptTouchEvent(true);
             if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
                 v.getParent().requestDisallowInterceptTouchEvent(false);
             }
@@ -157,6 +166,16 @@ public class MainActivity extends Activity {
         chatMessages.setOrientation(LinearLayout.VERTICAL);
         chatMessages.setPadding(dp(10), dp(10), dp(10), dp(10));
         chatScroll.addView(chatMessages);
+
+        answerActions = panel();
+        answerActions.setVisibility(View.GONE);
+        LinearLayout.LayoutParams actionParams = matchWrap();
+        actionParams.topMargin = dp(8);
+        root.addView(answerActions, actionParams);
+        answerActions.addView(label("Действие с последним ответом"));
+        Button sendAnswerButton = button("ОТПРАВИТЬ ОТВЕТ В TELEGRAM");
+        answerActions.addView(sendAnswerButton, matchWrap());
+        sendAnswerButton.setOnClickListener(v -> confirmSendAnswer());
 
         composer = new EditText(this);
         composer.setHint("Напиши или надиктуй, что нужно сделать…");
@@ -598,6 +617,7 @@ public class MainActivity extends Activity {
     private void showAnswer(String answer) {
         lastAssistantText = answer;
         addBubble("assistant", answer);
+        answerActions.setVisibility(View.VISIBLE);
         lastTable = TableFiles.parseMarkdownTable(answer);
         if (lastTable.size() >= 2) {
             lastTableBitmap = TableFiles.renderTable(lastTable, "PuhoVyk • таблица");
@@ -623,6 +643,17 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         p.bottomMargin = dp(8);
         chatMessages.addView(bubble, p);
+        if (chatScrollView != null) chatScrollView.post(() -> chatScrollView.fullScroll(View.FOCUS_DOWN));
+    }
+
+    private void confirmSendAnswer() {
+        if (lastAssistantText == null || lastAssistantText.trim().isEmpty()) { toast("Сначала получи ответ от AI."); return; }
+        new AlertDialog.Builder(this)
+            .setTitle("Отправить в Telegram?")
+            .setMessage("Отправить последний ответ AI в рабочую группу?")
+            .setNegativeButton("Отмена", (dialog, which) -> dialog.dismiss())
+            .setPositiveButton("ОТПРАВИТЬ", (dialog, which) -> sendTelegramText(lastAssistantText, false))
+            .show();
     }
 
     private String groupId() {

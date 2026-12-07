@@ -1,6 +1,7 @@
 package com.puhovyk.telegramhelper;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.database.Cursor;
 import android.graphics.Bitmap;
@@ -65,7 +66,8 @@ public class MainActivity extends Activity {
 
     private EditText apiKeyInput, botTokenInput, groupIdInput, composer;
     private TextView status, tableTextPreview;
-    private LinearLayout chatMessages, tablePanel;
+    private LinearLayout chatMessages, tablePanel, answerActions;
+    private ScrollView chatScrollView;
     private ImageView tableImagePreview;
     private String lastAssistantText = "";
     private String pendingImageBase64 = null;
@@ -137,6 +139,16 @@ public class MainActivity extends Activity {
         root.addView(chatTitle);
 
         ScrollView chatScroll = new ScrollView(this);
+        chatScrollView = chatScroll;
+        chatScroll.setFillViewport(true);
+        chatScroll.setSmoothScrollingEnabled(true);
+        chatScroll.setOnTouchListener((v, event) -> {
+            v.getParent().requestDisallowInterceptTouchEvent(true);
+            if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                v.getParent().requestDisallowInterceptTouchEvent(false);
+            }
+            return false;
+        });
         chatScroll.setBackground(round(Color.WHITE, 16, Color.rgb(226, 230, 237)));
         LinearLayout.LayoutParams chatScrollParams = matchWrap();
         chatScrollParams.height = dp(300);

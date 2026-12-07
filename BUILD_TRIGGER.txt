@@ -1,0 +1,1 @@
+APK build trigger. Source app is in app/ and workflow is .github/workflows/build-apk.yml.

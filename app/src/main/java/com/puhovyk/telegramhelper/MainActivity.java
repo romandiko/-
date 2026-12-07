@@ -112,7 +112,7 @@ public class MainActivity extends Activity {
             return;
         }
         runRequest("Перевіряю токен…", () -> {
-            JSONObject response = request("GET", "getMe", null);
+            JSONObject response = request(token, "GET", "getMe", null);
             if (response.optBoolean("ok")) {
                 JSONObject result = response.optJSONObject("result");
                 String username = result == null ? "" : result.optString("username");
@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
             return;
         }
         runRequest("Шукаю групу в оновленнях бота…", () -> {
-            JSONObject response = request("GET", "getUpdates", null);
+            JSONObject response = request(token, "GET", "getUpdates", null);
             if (!response.optBoolean("ok")) {
                 throw new Exception(response.optString("description", "Не вдалося отримати оновлення."));
             }
@@ -167,15 +167,14 @@ public class MainActivity extends Activity {
             JSONObject body = new JSONObject();
             body.put("chat_id", chatId);
             body.put("text", text);
-            body.put("parse_mode", "HTML");
-            JSONObject response = request("POST", "sendMessage", body);
+            JSONObject response = request(token, "POST", "sendMessage", body);
             if (response.optBoolean("ok")) return "Повідомлення успішно надіслано в Telegram-групу.";
             throw new Exception(response.optString("description", "Не вдалося надіслати повідомлення."));
         });
     }
 
-    private JSONObject request(String method, String endpoint, JSONObject body) throws Exception {
-        String urlText = "https://api.telegram.org/bot" + token() + "/" + endpoint;
+    private JSONObject request(String botToken, String method, String endpoint, JSONObject body) throws Exception {
+        String urlText = "https://api.telegram.org/bot" + botToken + "/" + endpoint;
         HttpURLConnection connection = (HttpURLConnection) new URL(urlText).openConnection();
         connection.setRequestMethod(method);
         connection.setConnectTimeout(15000);
